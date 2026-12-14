@@ -17,6 +17,7 @@
                     <div class="min-w-0">
                         <span class="font-semibold">{{ $user->name }}</span>
                         @if ($isMe)<span class="ml-1 bg-lime text-[11px] font-bold uppercase tracking-widest px-1.5 py-0.5">Tú</span>@endif
+                        @if ($user->is_admin)<span class="ml-1 bg-ink text-paper text-[11px] font-bold uppercase tracking-widest px-1.5 py-0.5">Admin</span>@endif
                         <span class="block sm:inline sm:ml-2 text-xs text-muted truncate">{{ $user->email }}</span>
                     </div>
                     <span class="text-sm whitespace-nowrap"><span class="text-mood group-open:hidden">Editar</span><span class="text-mood hidden group-open:inline">Cerrar</span></span>
@@ -33,8 +34,18 @@
                         <label class="text-xs font-bold uppercase">Nueva contraseña <span class="normal-case font-normal text-muted">(déjala vacía para no cambiarla)</span>
                             <input name="password" type="password" autocomplete="new-password" minlength="8" class="block w-full mt-1 border-2 border-ink px-3 py-2 font-normal normal-case">
                         </label>
-                        <label class="text-xs font-bold uppercase">Confirmar Contraseña
+                        <label class="text-xs font-bold uppercase">Repítela
                             <input name="password_confirmation" type="password" autocomplete="new-password" class="block w-full mt-1 border-2 border-ink px-3 py-2 font-normal normal-case">
+                        </label>
+                        <label class="sm:col-span-2 flex items-center gap-2 text-sm">
+                            @if ($isMe)
+                                {{-- No te puedes quitar el permiso a ti mismo --}}
+                                <input type="hidden" name="is_admin" value="1">
+                                <input type="checkbox" checked disabled class="w-4 h-4"> <span class="text-muted">Administrador (no puedes quitártelo a ti mismo)</span>
+                            @else
+                                <input type="checkbox" name="is_admin" value="1" @checked($user->is_admin) class="w-4 h-4 accent-[#032AEA]">
+                                <span><b>Administrador</b> <span class="text-muted">— puede ver y cambiar los usuarios</span></span>
+                            @endif
                         </label>
                         <div><button class="bg-ink text-paper px-4 py-2 font-semibold">Guardar</button></div>
                     </form>
@@ -62,8 +73,12 @@
         <label class="block text-xs font-bold uppercase tracking-widest">Contraseña <span class="normal-case font-normal text-muted">(mínimo 8)</span>
             <input name="password" type="password" required minlength="8" autocomplete="new-password" class="block w-full mt-2 border-2 border-ink px-3 py-2 font-normal normal-case tracking-normal">
         </label>
-        <label class="block text-xs font-bold uppercase tracking-widest">Confirmar Contraseña
+        <label class="block text-xs font-bold uppercase tracking-widest">Repítela
             <input name="password_confirmation" type="password" required autocomplete="new-password" class="block w-full mt-2 border-2 border-ink px-3 py-2 font-normal normal-case tracking-normal">
+        </label>
+        <label class="flex items-start gap-2 text-sm">
+            <input type="checkbox" name="is_admin" value="1" @checked(old('is_admin')) class="w-4 h-4 mt-0.5 accent-[#032AEA]">
+            <span><b>Administrador</b><br><span class="text-muted">Puede ver y cambiar los usuarios. Si no lo marcas, solo podrá escribir y editar notas.</span></span>
         </label>
         <button class="w-full bg-mood text-paper py-2.5 font-bold uppercase tracking-wide hover:bg-ink">Crear usuario</button>
         <p class="text-xs text-muted">Pásale su correo y contraseña por un medio seguro. Puede cambiarla después desde aquí.</p>

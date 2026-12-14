@@ -37,6 +37,8 @@ Si una nota ya existe la deja igual; con `--actualizar` la sobrescribe.
 ## Usuarios
 
 Se crean, se editan y se borran en el panel, en **Usuarios**. Ahí también se cambia la contraseña de cualquiera.
+Esa sección solo la ven los **administradores** (casilla *Administrador*); los demás usuarios solo escriben y editan notas.
+El usuario que crea `db:seed` siempre es administrador, y nadie puede quitarse el permiso a sí mismo.
 No hay registro público ni "olvidé mi contraseña" (el correo no está configurado).
 Si el único usuario olvida su contraseña: cambia `ADMIN_PASSWORD` en el `.env` y corre `php artisan config:clear` y `php artisan db:seed`.
 

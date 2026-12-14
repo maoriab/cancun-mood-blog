@@ -30,6 +30,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
 
     Route::resource('usuarios', UserController::class)
         ->only(['index', 'store', 'update', 'destroy'])
+        ->middleware('can:manage-users')
         ->parameters(['usuarios' => 'user'])
         ->names('users');
 

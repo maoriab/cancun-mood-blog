@@ -12,7 +12,8 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 /**
- * Usuarios que pueden entrar al panel. No hay roles: todos pueden hacer todo.
+ * Usuarios que pueden entrar al panel. Esta sección solo la ven los administradores
+ * (Gate "manage-users"); los demás usuarios solo escriben notas.
  */
 class UserController extends Controller
 {
@@ -35,7 +36,10 @@ class UserController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-        ])->forceFill(['email_verified_at' => now()])->save();
+        ])->forceFill([
+            'email_verified_at' => now(),
+            'is_admin' => $request->boolean('is_admin'),
+        ])->save();
 
         return redirect()->route('admin.users.index')->with('success', 'Usuario creado. Ya puede entrar con su correo y contraseña.');
     }
@@ -48,8 +52,20 @@ class UserController extends Controller
             'password' => ['nullable', 'confirmed', Password::min(8)],
         ], [], $this->attributes());
 
+        $isAdmin = $request->boolean('is_admin');
+
+        if ($user->is_admin && ! $isAdmin) {
+            if ($user->is($request->user())) {
+                return back()->withErrors(['is_admin' => 'No puedes quitarte a ti mismo el permiso de administrador.']);
+            }
+            if (User::where('is_admin', true)->count() <= 1) {
+                return back()->withErrors(['is_admin' => 'Tiene que quedar al menos un administrador.']);
+            }
+        }
+
         $user->name = $data['name'];
         $user->email = $data['email'];
+        $user->is_admin = $isAdmin;
 
         // Si se deja vacía, se conserva la contraseña actual.
         if (! empty($data['password'])) {

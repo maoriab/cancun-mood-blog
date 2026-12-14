@@ -142,7 +142,9 @@ class BlogTest extends TestCase
         $user = User::factory()->create();
         $post = $this->nota(['status' => 'draft']);
 
-        foreach (['/admin/notas', '/admin/notas/create', "/admin/notas/{$post->id}/edit",
+        $user->forceFill(['is_admin' => true])->save();
+
+        foreach (['/admin/usuarios', '/admin/notas', '/admin/notas/create', "/admin/notas/{$post->id}/edit",
             "/admin/notas/{$post->id}/vista-previa", '/admin/notas/papelera', '/admin/secciones', '/admin/api'] as $uri) {
             $this->actingAs($user)->get($uri)->assertOk();
         }
@@ -239,6 +241,7 @@ class BlogTest extends TestCase
         $this->assertSame(8, Category::count());
         $this->assertSame(0, Post::count());
         $this->assertSame(1, User::count());
+        $this->assertTrue(User::first()->is_admin);
     }
 
     public function test_notes_list_has_edit_and_delete_but_no_view_link(): void
@@ -260,7 +263,7 @@ class BlogTest extends TestCase
 
     public function test_admin_can_create_edit_and_delete_users(): void
     {
-        $me = User::factory()->create();
+        $me = User::factory()->admin()->create();
 
         $this->actingAs($me)->get('/admin/usuarios')->assertOk()->assertSee($me->email);
 
@@ -308,6 +311,40 @@ class BlogTest extends TestCase
     public function test_users_page_requires_login(): void
     {
         $this->get('/admin/usuarios')->assertRedirect('/login');
+    }
+
+    public function test_only_admins_can_manage_users(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $editor = User::factory()->create();
+
+        // El editor no ve la opción ni puede entrar ni mandar cambios
+        $this->actingAs($editor)->get('/admin/notas')->assertOk()->assertDontSee(route('admin.users.index'));
+        $this->actingAs($editor)->get('/admin/usuarios')->assertForbidden();
+        $this->actingAs($editor)->post('/admin/usuarios', [
+            'name' => 'Intruso', 'email' => 'x@x.com', 'password' => 'secreta123', 'password_confirmation' => 'secreta123',
+        ])->assertForbidden();
+        $this->actingAs($editor)->put("/admin/usuarios/{$editor->id}", ['name' => 'Yo', 'email' => $editor->email, 'is_admin' => 1])->assertForbidden();
+        $this->actingAs($editor)->delete("/admin/usuarios/{$admin->id}")->assertForbidden();
+        $this->assertFalse($editor->fresh()->is_admin);
+        $this->assertModelExists($admin);
+
+        // El admin sí ve la opción y puede hacer admin a otro
+        $this->actingAs($admin)->get('/admin/notas')->assertSee(route('admin.users.index'));
+        $this->actingAs($admin)->put("/admin/usuarios/{$editor->id}", ['name' => 'Editor', 'email' => $editor->email, 'is_admin' => 1])
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($editor->fresh()->is_admin);
+
+        // Nadie se quita el permiso a sí mismo
+        $this->actingAs($admin)->put("/admin/usuarios/{$admin->id}", ['name' => 'Admin', 'email' => $admin->email])
+            ->assertSessionHasErrors('is_admin');
+        $this->assertTrue($admin->fresh()->is_admin);
+
+        // Los usuarios nuevos son editores salvo que se marque la casilla
+        $this->actingAs($admin)->post('/admin/usuarios', [
+            'name' => 'Nuevo', 'email' => 'nuevo@cancunmood.com', 'password' => 'secreta123', 'password_confirmation' => 'secreta123',
+        ]);
+        $this->assertFalse(User::where('email', 'nuevo@cancunmood.com')->first()->is_admin);
     }
 
     public function test_import_command_creates_the_cancunmood_notes_and_downloads_images(): void
