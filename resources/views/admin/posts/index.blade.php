@@ -5,8 +5,8 @@
 @section('content')
 <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
     <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-muted">El archivo</p>
-        <h1 class="font-display font-black text-4xl sm:text-5xl leading-none">Artículos.</h1>
+        <p class="text-xs font-bold uppercase tracking-widest text-muted">BLOG</p>
+        <h1 class="font-display font-black text-4xl sm:text-5xl leading-none">Artículos</h1>
     </div>
     <a href="{{ route('admin.posts.create') }}" class="bg-mood text-paper px-5 py-3 font-bold uppercase tracking-wide text-sm hover:bg-ink transition">+ Nuevo artículo</a>
 </div>
