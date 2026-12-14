@@ -34,7 +34,7 @@
                         <label class="text-xs font-bold uppercase">Nueva contraseña <span class="normal-case font-normal text-muted">(déjala vacía para no cambiarla)</span>
                             <input name="password" type="password" autocomplete="new-password" minlength="8" class="block w-full mt-1 border-2 border-ink px-3 py-2 font-normal normal-case">
                         </label>
-                        <label class="text-xs font-bold uppercase">Repítela
+                        <label class="text-xs font-bold uppercase">Confirmar Contraseña
                             <input name="password_confirmation" type="password" autocomplete="new-password" class="block w-full mt-1 border-2 border-ink px-3 py-2 font-normal normal-case">
                         </label>
                         <label class="sm:col-span-2 flex items-center gap-2 text-sm">
@@ -73,7 +73,7 @@
         <label class="block text-xs font-bold uppercase tracking-widest">Contraseña <span class="normal-case font-normal text-muted">(mínimo 8)</span>
             <input name="password" type="password" required minlength="8" autocomplete="new-password" class="block w-full mt-2 border-2 border-ink px-3 py-2 font-normal normal-case tracking-normal">
         </label>
-        <label class="block text-xs font-bold uppercase tracking-widest">Repítela
+        <label class="block text-xs font-bold uppercase tracking-widest">Confirmar Contraseña
             <input name="password_confirmation" type="password" required autocomplete="new-password" class="block w-full mt-2 border-2 border-ink px-3 py-2 font-normal normal-case tracking-normal">
         </label>
         <label class="flex items-start gap-2 text-sm">
