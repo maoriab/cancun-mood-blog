@@ -32,7 +32,7 @@
 
 @section('content')
 @if (! $post->isPublished())
-    <div class="draft">Esta nota todavía no está publicada: solo tú la ves. La API no la entrega.</div>
+    <div class="draft">Este artículo todavía no está publicado: solo tú la ves. La API no la entrega.</div>
 @endif
 
 <main class="wrap">
