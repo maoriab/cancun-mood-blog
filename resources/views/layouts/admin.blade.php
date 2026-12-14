@@ -50,7 +50,6 @@
         </div>
 
         <div class="hidden lg:block space-y-3 text-sm">
-            <a href="{{ route('vista.home') }}" target="_blank" class="block text-paper/70 hover:text-lime">Ver sitio de prueba ↗</a>
             <div class="text-paper/50 text-xs">{{ auth()->user()->name }}</div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

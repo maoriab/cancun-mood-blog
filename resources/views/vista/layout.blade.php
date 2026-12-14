@@ -30,8 +30,8 @@
         .tagline { text-align:right; color:var(--muted); font-size:.9rem; }
         nav.sections { background:var(--mood); color:var(--paper); }
         nav.sections .wrap { display:flex; gap:1.6rem; overflow-x:auto; padding:.8rem 0; }
-        nav.sections a { white-space:nowrap; font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85; }
-        nav.sections a:hover, nav.sections a.on { opacity:1; box-shadow:inset 0 -2px 0 var(--lime); }
+        nav.sections span { white-space:nowrap; font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; opacity:.85; }
+        nav.sections span.on { opacity:1; box-shadow:inset 0 -2px 0 var(--lime); }
 
         .tag { display:inline-block; background:var(--lime); color:var(--ink); padding:.2rem .5rem; }
         .ph { background:linear-gradient(135deg, var(--mood), #0a1a8f); color:var(--paper); display:flex; align-items:flex-end; padding:1.2rem; }
@@ -45,8 +45,8 @@
 </head>
 <body>
     <div class="preview-bar">
-        Vista previa local del blog — así se verían las notas que entrega la API.
-        @auth <a href="{{ route('admin.posts.index') }}">Ir al panel</a> @else <a href="{{ route('login') }}">Entrar al panel</a> @endauth
+        Vista previa de la nota — así se vería en cancunmood.com.
+        <a href="{{ route('admin.posts.index') }}">Volver al panel</a>
     </div>
 
     <div class="topbar kicker"><div class="wrap">
@@ -56,14 +56,14 @@
     </div></div>
 
     <header class="site"><div class="wrap">
-        <a href="{{ route('vista.home') }}" class="display logo">CANCÚN<br><span>MOOD</span></a>
+        <span class="display logo">CANCÚN<br><span>MOOD</span></span>
         <div class="tagline"><div class="kicker">La revista de tu ciudad</div>Todo lo que pasa. Todo lo que somos.</div>
     </div></header>
 
     <nav class="sections"><div class="wrap">
-        <a href="{{ route('vista.home') }}" class="{{ request()->routeIs('vista.home') && ! request('seccion') ? 'on' : '' }}">Portada</a>
+        <span>Portada</span>
         @foreach (\App\Models\Category::orderBy('sort_order')->get() as $cat)
-            <a href="{{ route('vista.home', ['seccion' => $cat->slug]) }}" class="{{ request('seccion') === $cat->slug ? 'on' : '' }}">{{ $cat->name }}</a>
+            <span class="{{ $post->category_id === $cat->id ? 'on' : '' }}">{{ $cat->name }}</span>
         @endforeach
     </div></nav>
 

@@ -108,8 +108,6 @@ class PostController extends Controller
     {
         return view('vista.article', [
             'post' => $post->load('category'),
-            'related' => collect(),
-            'isPreview' => true,
         ]);
     }
 

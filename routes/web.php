@@ -2,12 +2,10 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\PostController;
-use App\Http\Controllers\VistaController;
 use Illuminate\Support\Facades\Route;
 
-// Vista previa pública (mismo diseño que cancunmood.com)
-Route::get('/', [VistaController::class, 'home'])->name('vista.home');
-Route::get('/articulos/{slug}', [VistaController::class, 'show'])->name('vista.show');
+// Este proyecto no tiene sitio público: el sitio real (cancunmood.com) lee las notas por la API.
+Route::redirect('/', '/admin');
 
 // Panel de administración
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {

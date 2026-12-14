@@ -115,12 +115,20 @@ class BlogTest extends TestCase
         $this->api('/categories')->assertOk()->assertJsonPath('data.0.posts_count', 1);
     }
 
-    public function test_public_preview_pages_render(): void
+    public function test_there_is_no_public_site_only_the_panel(): void
     {
         $post = $this->nota(['title' => 'Visible']);
-        $this->get('/')->assertOk()->assertSee('Visible');
-        $this->get('/articulos/'.$post->slug)->assertOk()->assertSee('Visible');
-        $this->get('/articulos/no-existe')->assertNotFound();
+        $this->get('/')->assertRedirect('/admin');
+        $this->get('/articulos/'.$post->slug)->assertNotFound();
+    }
+
+    public function test_preview_shows_drafts_with_a_warning(): void
+    {
+        $user = User::factory()->create();
+        $draft = $this->nota(['title' => 'Mi borrador', 'status' => 'draft']);
+
+        $this->actingAs($user)->get("/admin/notas/{$draft->id}/vista-previa")
+            ->assertOk()->assertSee('Mi borrador')->assertSee('todavía no está publicada');
     }
 
     public function test_admin_requires_login_and_registration_is_disabled(): void

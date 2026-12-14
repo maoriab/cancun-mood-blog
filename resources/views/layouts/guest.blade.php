@@ -13,7 +13,7 @@
     </head>
     <body class="text-[#0E0E0E] antialiased bg-[#F5F2EA]">
         <div class="min-h-screen flex flex-col justify-center items-center px-4 py-10">
-            <a href="{{ route('vista.home') }}" class="text-center">
+            <a href="{{ route('login') }}" class="text-center">
                 <span class="block text-4xl leading-none tracking-tight" style="font-family:'Noto Sans Display','Arial Black',sans-serif;font-weight:900">CANCÚN MOOD</span>
                 <span class="inline-block mt-2 bg-[#DAFD45] text-xs font-bold uppercase tracking-widest px-2 py-0.5">Blog / Panel</span>
             </a>

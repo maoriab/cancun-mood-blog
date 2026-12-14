@@ -13,8 +13,7 @@ Mismo esquema que el BWE blog: el sitio público no guarda notas, se las pide a 
    ```
 
 3. Abre:
-   - Sitio de prueba (vista previa con el diseño de Cancún Mood): http://localhost:8002
-   - Panel: http://localhost:8002/admin (el usuario y la contraseña están en el `.env`, en `ADMIN_EMAIL` y `ADMIN_PASSWORD`)
+   - Panel: http://localhost:8002 (te manda a `/admin`) (el usuario y la contraseña están en el `.env`, en `ADMIN_EMAIL` y `ADMIN_PASSWORD`)
 
 ## Si lo instalas desde cero (otra compu)
 
@@ -46,7 +45,7 @@ En el panel, la pestaña **API** tiene ejemplos listos para copiar.
 
 ## Qué hay en el panel
 
-- **Notas**: crear, editar, buscar, vista previa, mandar a la papelera.
+- **Notas**: crear, editar, buscar, vista previa (con el diseño de Cancún Mood, también para borradores), mandar a la papelera.
 - **Historia de portada**: solo una a la vez; marcar otra quita la anterior.
 - **Programar**: estado *Publicar* con fecha futura y sale sola ese día.
 - **Imágenes**: la portada se guarda en `public/storage/posts/{slug}/` y las del editor en `public/storage/editor/`.

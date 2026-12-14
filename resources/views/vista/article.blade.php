@@ -26,20 +26,12 @@
     .body li { margin-bottom:.4rem; }
     .body blockquote { margin:2.2rem 0; padding:.2rem 0 .2rem 1.4rem; border-left:6px solid var(--lime); font-size:1.35rem; font-weight:700; line-height:1.4; }
     .body iframe { width:100%; aspect-ratio:16/9; height:auto; }
-    .related { border-top:2px solid var(--ink); margin-top:4.5rem; padding-top:2rem; }
-    .related h2 { font-size:2.2rem; margin:.3rem 0 1.8rem; }
-    .related .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; }
-    .related .img { aspect-ratio:3/2; overflow:hidden; margin-bottom:.8rem; }
-    .related .img img { width:100%; height:100%; object-fit:cover; }
-    .related h3 { font-size:1.25rem; line-height:1.1; margin:.4rem 0 0; }
-    .related a:hover h3 { color:var(--mood); }
     .draft { background:#ffe3e3; color:#8a1111; text-align:center; font-weight:700; padding:.5rem; font-size:.85rem; }
-    @media (max-width:800px) { .related .grid { grid-template-columns:1fr; } }
 </style>
 @endpush
 
 @section('content')
-@if ($isPreview && ! $post->isPublished())
+@if (! $post->isPublished())
     <div class="draft">Esta nota todavía no está publicada: solo tú la ves. La API no la entrega.</div>
 @endif
 
@@ -63,27 +55,5 @@
         {{-- El HTML viene del editor del panel (solo lo escriben usuarios del panel) --}}
         <div class="body">{!! $post->content !!}</div>
     </article>
-
-    @if ($related->isNotEmpty())
-        <section class="related">
-            <div class="kicker" style="color:var(--muted)">Sigue leyendo</div>
-            <h2 class="display">Más historias.</h2>
-            <div class="grid">
-                @foreach ($related as $item)
-                    <a href="{{ route('vista.show', $item->slug) }}">
-                        <div class="img">
-                            @if ($item->coverUrl())
-                                <img src="{{ $item->coverUrl() }}" alt="{{ $item->title }}" loading="lazy">
-                            @else
-                                <div class="ph display" style="height:100%">{{ $item->category->name ?? 'Mood' }}</div>
-                            @endif
-                        </div>
-                        <div class="kicker" style="color:var(--muted)">{{ $item->category->name ?? $item->section }}</div>
-                        <h3 class="display">{{ $item->title }}</h3>
-                    </a>
-                @endforeach
-            </div>
-        </section>
-    @endif
 </main>
 @endsection
