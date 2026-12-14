@@ -54,7 +54,14 @@ class Post extends Model
 
     public function coverUrl(): ?string
     {
-        return $this->cover_image ? Storage::disk('uploads')->url($this->cover_image) : null;
+        if (! $this->cover_image) {
+            return null;
+        }
+
+        // Una portada importada que no se pudo descargar se queda como URL completa.
+        return str_starts_with($this->cover_image, 'http')
+            ? $this->cover_image
+            : Storage::disk('uploads')->url($this->cover_image);
     }
 
     /** Contenido con las imágenes del editor como URL absolutas (para la API). */

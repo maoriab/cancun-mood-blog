@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Este proyecto no tiene sitio público: el sitio real (cancunmood.com) lee las notas por la API.
@@ -26,6 +27,11 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['secciones' => 'category'])
         ->names('categories');
+
+    Route::resource('usuarios', UserController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['usuarios' => 'user'])
+        ->names('users');
 
     Route::view('api', 'admin.api')->name('api');
 });

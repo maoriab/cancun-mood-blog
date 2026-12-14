@@ -36,6 +36,7 @@
                 ['admin.posts.index', 'Notas', 'admin.posts.index'],
                 ['admin.categories.index', 'Secciones', 'admin.categories.*'],
                 ['admin.posts.trash', 'Papelera', 'admin.posts.trash'],
+                ['admin.users.index', 'Usuarios', 'admin.users.*'],
                 ['admin.api', 'API', 'admin.api'],
             ])
             <nav class="flex lg:flex-col gap-1 lg:mt-10 overflow-x-auto">

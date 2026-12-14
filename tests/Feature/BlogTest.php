@@ -233,11 +233,127 @@ class BlogTest extends TestCase
         $this->assertNull($post->fresh()->category_id);
     }
 
-    public function test_seeder_creates_admin_sections_and_sample_posts(): void
+    public function test_seeder_creates_admin_and_sections_only(): void
     {
         $this->seed();
         $this->assertSame(8, Category::count());
-        $this->assertSame(3, Post::published()->count());
+        $this->assertSame(0, Post::count());
         $this->assertSame(1, User::count());
+    }
+
+    public function test_notes_list_has_edit_and_delete_but_no_view_link(): void
+    {
+        $user = User::factory()->create();
+        $post = $this->nota();
+
+        $this->actingAs($user)->get('/admin/notas')
+            ->assertSee(route('admin.posts.edit', $post))
+            ->assertDontSee(route('admin.posts.preview', $post))
+            ->assertSee('Borrar');
+    }
+
+    public function test_forgot_password_is_disabled(): void
+    {
+        $this->get('/forgot-password')->assertNotFound();
+        $this->get('/login')->assertOk()->assertDontSee('Forgot');
+    }
+
+    public function test_admin_can_create_edit_and_delete_users(): void
+    {
+        $me = User::factory()->create();
+
+        $this->actingAs($me)->get('/admin/usuarios')->assertOk()->assertSee($me->email);
+
+        $this->actingAs($me)->post('/admin/usuarios', [
+            'name' => 'Ana', 'email' => 'ana@cancunmood.com', 'password' => 'secreta123', 'password_confirmation' => 'secreta123',
+        ])->assertSessionHasNoErrors();
+        $ana = User::where('email', 'ana@cancunmood.com')->firstOrFail();
+
+        // La nueva usuaria puede entrar
+        auth()->logout();
+        $this->post('/login', ['email' => 'ana@cancunmood.com', 'password' => 'secreta123']);
+        $this->assertAuthenticatedAs($ana);
+        auth()->logout();
+
+        // Correo repetido y contraseñas que no coinciden
+        $this->actingAs($me)->post('/admin/usuarios', [
+            'name' => 'X', 'email' => 'ana@cancunmood.com', 'password' => 'secreta123', 'password_confirmation' => 'otra12345',
+        ])->assertSessionHasErrors(['email', 'password']);
+
+        // Editar sin contraseña la conserva; con contraseña la cambia
+        $hash = $ana->password;
+        $this->actingAs($me)->put("/admin/usuarios/{$ana->id}", ['name' => 'Ana López', 'email' => 'ana@cancunmood.com'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($hash, $ana->fresh()->password);
+        $this->assertSame('Ana López', $ana->fresh()->name);
+
+        $this->actingAs($me)->put("/admin/usuarios/{$ana->id}", [
+            'name' => 'Ana López', 'email' => 'ana@cancunmood.com', 'password' => 'nueva12345', 'password_confirmation' => 'nueva12345',
+        ])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('nueva12345', $ana->fresh()->password));
+
+        // No puedes borrarte a ti mismo
+        $this->actingAs($me)->delete("/admin/usuarios/{$me->id}")->assertSessionHasErrors('user');
+        $this->assertModelExists($me);
+
+        // Borrar a otra persona deja sus notas sin autor
+        $post = $this->nota();
+        $post->user_id = $ana->id;
+        $post->save();
+        $this->actingAs($me)->delete("/admin/usuarios/{$ana->id}")->assertSessionHasNoErrors();
+        $this->assertModelMissing($ana);
+        $this->assertNull($post->fresh()->user_id);
+    }
+
+    public function test_users_page_requires_login(): void
+    {
+        $this->get('/admin/usuarios')->assertRedirect('/login');
+    }
+
+    public function test_import_command_creates_the_cancunmood_notes_and_downloads_images(): void
+    {
+        Storage::fake('uploads');
+        \Illuminate\Support\Facades\Http::fake([
+            'blog.cancunmood.com/*' => \Illuminate\Support\Facades\Http::response('imagen', 200, ['Content-Type' => 'image/webp']),
+        ]);
+        $this->seed();
+        $ejemplo = $this->nota(['slug' => 'nota-de-ejemplo-vieja', 'title' => 'Ejemplo', 'is_featured' => true]);
+
+        $this->artisan('notas:importar')->assertSuccessful();
+
+        $this->assertSame(3, Post::published()->count());
+        $this->assertModelMissing($ejemplo);
+
+        $alo = Post::where('slug', 'alo-llega-a-cancun-apertura-la-isla')->firstOrFail();
+        $this->assertTrue($alo->is_featured);
+        $this->assertSame('ciudad', $alo->category->slug);
+        $this->assertSame('posts/alo-llega-a-cancun-apertura-la-isla/TsZWv5reTGgNaHJ8sq2hJ9sLz66YKDC5SUuEQ2sA.jpg', $alo->cover_image);
+        Storage::disk('uploads')->assertExists($alo->cover_image);
+        $this->assertStringNotContainsString('blog.cancunmood.com', $alo->content);
+        $this->assertStringContainsString('src="/storage/editor/alo-llega-a-cancun-apertura-la-isla/', $alo->content);
+        $this->assertSame('2026-12-10 16:05', $alo->published_at->format('Y-m-d H:i'));
+
+        // La API las entrega con URLs completas
+        $this->api('/posts/alo-llega-a-cancun-apertura-la-isla')->assertOk()
+            ->assertJsonPath('data.seo.title', 'ALO llega a Cancún: Michelle Salas e Irina Baeva celebran su apertura');
+        $this->api('/posts?featured=1')->assertJsonPath('data.0.slug', 'alo-llega-a-cancun-apertura-la-isla');
+
+        // Correrlo otra vez no duplica ni pisa cambios
+        $alo->update(['title' => 'Título editado en el panel']);
+        $this->artisan('notas:importar')->assertSuccessful();
+        $this->assertSame(3, Post::count());
+        $this->assertSame('Título editado en el panel', $alo->fresh()->title);
+    }
+
+    public function test_import_keeps_remote_images_when_download_fails(): void
+    {
+        Storage::fake('uploads');
+        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 404)]);
+
+        $this->artisan('notas:importar')->assertSuccessful();
+
+        $post = Post::where('slug', 'la-experiencia-del-mundial-en-cancun')->firstOrFail();
+        $this->assertStringStartsWith('https://blog.cancunmood.com/', $post->coverUrl());
+        $this->assertStringContainsString('src="https://blog.cancunmood.com/storage/editor/', $post->content);
     }
 }

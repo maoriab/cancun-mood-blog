@@ -27,7 +27,18 @@ Llena en el `.env` la `API_KEY` y la `ADMIN_PASSWORD`, crea la base `cancunmood_
 
 ```
 php artisan migrate --seed
+php artisan notas:importar
 ```
+
+`migrate --seed` crea el primer usuario (con `ADMIN_EMAIL` y `ADMIN_PASSWORD` del `.env`) y las secciones.
+`notas:importar` carga las notas que ya estaban publicadas en cancunmood.com y descarga sus imágenes a `public/storage`.
+Si una nota ya existe la deja igual; con `--actualizar` la sobrescribe.
+
+## Usuarios
+
+Se crean, se editan y se borran en el panel, en **Usuarios**. Ahí también se cambia la contraseña de cualquiera.
+No hay registro público ni "olvidé mi contraseña" (el correo no está configurado).
+Si el único usuario olvida su contraseña: cambia `ADMIN_PASSWORD` en el `.env` y corre `php artisan config:clear` y `php artisan db:seed`.
 
 ## La API
 
@@ -51,5 +62,6 @@ En el panel, la pestaña **API** tiene ejemplos listos para copiar.
 - **Imágenes**: la portada se guarda en `public/storage/posts/{slug}/` y las del editor en `public/storage/editor/`.
 - **Secciones**: Ciudad, Seguridad, Food, Agenda, Cultura, Noche, Playa + bienestar, Coberturas (se pueden editar).
 - **Papelera**: restaurar o borrar para siempre.
+- **Usuarios**: quién puede entrar al panel.
 
 El editor es TinyMCE con licencia GPL desde jsDelivr: no necesita API key ni registrar dominios.

@@ -64,7 +64,6 @@
                     <td class="px-4 py-3 whitespace-nowrap">{{ $post->published_at?->translatedFormat('j M Y, H:i') ?? '—' }}</td>
                     <td class="px-4 py-3">
                         <div class="flex justify-end gap-3 whitespace-nowrap">
-                            <a href="{{ route('admin.posts.preview', $post) }}" target="_blank" class="text-muted hover:text-ink">Ver</a>
                             <a href="{{ route('admin.posts.edit', $post) }}" class="text-mood font-semibold">Editar</a>
                             <form method="POST" action="{{ route('admin.posts.destroy', $post) }}" onsubmit="return confirm('¿Mandar esta nota a la papelera?')">
                                 @csrf @method('DELETE')
