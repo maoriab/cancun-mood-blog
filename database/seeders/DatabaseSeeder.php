@@ -30,6 +30,6 @@ class DatabaseSeeder extends Seeder
             Category::updateOrCreate(['slug' => Str::slug($nombre)], ['name' => $nombre, 'sort_order' => $i + 1]);
         }
 
-        // Las notas reales de cancunmood.com se cargan aparte con: php artisan notas:importar
+        // Los artículos de cancunmood.com se cargan aparte con: php artisan articulos:importar
     }
 }

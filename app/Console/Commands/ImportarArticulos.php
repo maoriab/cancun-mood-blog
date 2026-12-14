@@ -11,29 +11,29 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Pasa al panel las notas que ya estaban publicadas en cancunmood.com
+ * Pasa al panel los artículos que ya estaban publicados en cancunmood.com
  * (database/seeders/data/notas-cancunmood.php) y descarga sus imágenes.
  */
-class ImportarNotas extends Command
+class ImportarArticulos extends Command
 {
-    protected $signature = 'notas:importar
-        {--actualizar : Sobrescribe las notas que ya existan con el mismo slug}
+    protected $signature = 'articulos:importar
+        {--actualizar : Sobrescribe los artículos que ya existan con el mismo slug}
         {--sin-imagenes : No descarga las imágenes; las deja apuntando al blog anterior}';
 
-    protected $description = 'Importa las notas publicadas en cancunmood.com y descarga sus imágenes';
+    protected $description = 'Importa los artículos publicados en cancunmood.com y descarga sus imágenes';
 
     public function handle(): int
     {
         $notas = require database_path('seeders/data/notas-cancunmood.php');
         $autor = User::orderBy('id')->value('id');
 
-        // Las notas de ejemplo del seeder ya no hacen falta.
+        // Las notas de ejemplo del seeder viejo ya no hacen falta.
         $ejemplos = Post::withTrashed()->where('slug', 'like', 'nota-de-ejemplo-%')->get();
         foreach ($ejemplos as $ejemplo) {
             $ejemplo->forceDelete();
         }
         if ($ejemplos->isNotEmpty()) {
-            $this->line("Borré {$ejemplos->count()} notas de ejemplo.");
+            $this->line("Borré {$ejemplos->count()} notas de ejemplo del seeder viejo.");
         }
 
         foreach ($notas as $nota) {
@@ -77,7 +77,7 @@ class ImportarNotas extends Command
         }
 
         $this->newLine();
-        $this->info('Listo. Revisa las notas en el panel.');
+        $this->info('Listo. Revisa los artículos en el panel.');
 
         return self::SUCCESS;
     }

@@ -13,7 +13,7 @@ class Post extends Model
 {
     use SoftDeletes;
 
-    /** Días que una nota pasa en la papelera antes de poder borrarse sola. */
+    /** Días que un artículo pasa en la papelera antes de poder borrarse sola. */
     public const DIAS_PAPELERA = 30;
 
     protected $fillable = [
@@ -39,7 +39,7 @@ class Post extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** Solo notas publicadas cuya fecha ya llegó. */
+    /** Solo artículos publicados cuya fecha ya llegó. */
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published')
@@ -77,10 +77,10 @@ class Post extends Model
         return max(1, (int) ceil(str_word_count(strip_tags((string) $this->content)) / 220));
     }
 
-    /** Slug único a partir de un texto, ignorando la nota actual. */
+    /** Slug único a partir de un texto, ignorando el artículo actual. */
     public static function uniqueSlug(string $text, ?int $ignoreId = null): string
     {
-        $base = Str::slug($text) ?: 'nota';
+        $base = Str::slug($text) ?: 'articulo';
         $slug = $base;
         $i = 2;
 

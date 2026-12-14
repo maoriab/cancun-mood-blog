@@ -7,9 +7,9 @@
     $key = (string) config('services.blog_api.key');
     $masked = $key ? substr($key, 0, 6).str_repeat('•', 12).substr($key, -4) : '(falta API_KEY en el .env)';
     $endpoints = [
-        ['GET', '/posts', 'Lista de notas publicadas, de la más nueva a la más vieja.', 'category=ciudad · featured=1 · q=texto · per_page=12 · page=2'],
-        ['GET', '/posts/{slug}', 'Una nota completa: contenido HTML, SEO y 3 notas relacionadas.', null],
-        ['GET', '/categories', 'Las secciones con cuántas notas publicadas tiene cada una.', null],
+        ['GET', '/posts', 'Lista de artículos publicados, del más nuevo al más viejo.', 'category=ciudad · featured=1 · q=texto · per_page=12 · page=2'],
+        ['GET', '/posts/{slug}', 'Un artículo completo: contenido HTML, SEO y 3 artículos relacionados.', null],
+        ['GET', '/categories', 'Las secciones con cuántos artículos publicados tiene cada una.', null],
     ];
 @endphp
 
@@ -17,7 +17,7 @@
 <div class="mb-8">
     <p class="text-xs font-bold uppercase tracking-widest text-muted">Para el sitio</p>
     <h1 class="font-display font-black text-4xl sm:text-5xl leading-none">La API.</h1>
-    <p class="mt-3 text-muted max-w-2xl">Así es como el sitio (cancunmood.com) pide las notas a este blog. Cada petición tiene que llevar la llave en el header <code class="bg-white px-1">X-API-KEY</code>; sin ella responde <b>401</b>.</p>
+    <p class="mt-3 text-muted max-w-2xl">Así es como el sitio (cancunmood.com) pide los artículos a este blog. Cada petición tiene que llevar la llave en el header <code class="bg-white px-1">X-API-KEY</code>; sin ella responde <b>401</b>.</p>
 </div>
 
 <div class="grid gap-6 max-w-4xl">

@@ -13,7 +13,7 @@ use Illuminate\View\View;
 
 /**
  * Usuarios que pueden entrar al panel. Esta sección solo la ven los administradores
- * (Gate "manage-users"); los demás usuarios solo escriben notas.
+ * (Gate "manage-users"); los demás usuarios solo escriben artículos.
  */
 class UserController extends Controller
 {
@@ -87,7 +87,7 @@ class UserController extends Controller
             return back()->withErrors(['user' => 'Tiene que quedar al menos un usuario.']);
         }
 
-        // Sus notas se quedan; solo pierden el autor (user_id queda vacío).
+        // Sus artículos se quedan; solo pierden el autor (user_id queda vacío).
         $user->delete();
 
         return redirect()->route('admin.users.index')->with('success', 'Usuario eliminado.');

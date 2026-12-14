@@ -45,7 +45,7 @@
 </head>
 <body>
     <div class="preview-bar">
-        Vista previa de la nota — así se vería en cancunmood.com.
+        Vista previa del artículo — así se vería en cancunmood.com.
         <a href="{{ route('admin.posts.index') }}">Volver al panel</a>
     </div>
 

@@ -17,7 +17,7 @@
                         <span class="font-semibold">{{ $category->name }}</span>
                         <span class="ml-2 text-xs text-muted">{{ $category->slug }}</span>
                     </div>
-                    <span class="text-sm text-muted whitespace-nowrap">{{ $category->posts_count }} {{ $category->posts_count === 1 ? 'nota' : 'notas' }} · <span class="text-mood group-open:hidden">Editar</span><span class="text-mood hidden group-open:inline">Cerrar</span></span>
+                    <span class="text-sm text-muted whitespace-nowrap">{{ $category->posts_count }} {{ $category->posts_count === 1 ? 'artículo' : 'artículos' }} · <span class="text-mood group-open:hidden">Editar</span><span class="text-mood hidden group-open:inline">Cerrar</span></span>
                 </summary>
                 <div class="px-5 pb-5 flex flex-wrap items-end gap-3">
                     <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="flex flex-wrap items-end gap-3 flex-1">
@@ -31,7 +31,7 @@
                         <button class="bg-ink text-paper px-4 py-2 font-semibold">Guardar</button>
                     </form>
                     <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
-                          onsubmit="return confirm('¿Eliminar la sección {{ $category->name }}? Sus notas se quedan, pero sin sección.')">
+                          onsubmit="return confirm('¿Eliminar la sección {{ $category->name }}? Sus artículos se quedan, pero sin sección.')">
                         @csrf @method('DELETE')
                         <button class="text-red-700 px-2 py-2">Eliminar</button>
                     </form>

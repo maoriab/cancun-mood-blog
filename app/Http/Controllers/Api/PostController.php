@@ -43,7 +43,7 @@ class PostController extends Controller
         $post = Post::published()->with('category')->where('slug', $slug)->first();
 
         if (! $post) {
-            return response()->json(['message' => 'Nota no encontrada.'], 404);
+            return response()->json(['message' => 'Artículo no encontrado.'], 404);
         }
 
         // Primero de la misma sección; si no alcanzan, se completan con las más recientes.

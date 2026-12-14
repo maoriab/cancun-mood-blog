@@ -51,7 +51,7 @@ class PostController extends Controller
         $post->user_id = $request->user()->id;
         $this->save($request, $post);
 
-        return redirect()->route('admin.posts.edit', $post)->with('success', 'Nota creada.');
+        return redirect()->route('admin.posts.edit', $post)->with('success', 'Artículo creado.');
     }
 
     public function edit(Post $post): View
@@ -73,7 +73,7 @@ class PostController extends Controller
     {
         $post->delete();
 
-        return redirect()->route('admin.posts.index')->with('success', 'La nota se mandó a la papelera.');
+        return redirect()->route('admin.posts.index')->with('success', 'El artículo se mandó a la papelera.');
     }
 
     public function trash(): View
@@ -87,7 +87,7 @@ class PostController extends Controller
     {
         Post::onlyTrashed()->findOrFail($id)->restore();
 
-        return redirect()->route('admin.posts.trash')->with('success', 'Nota restaurada.');
+        return redirect()->route('admin.posts.trash')->with('success', 'Artículo restaurado.');
     }
 
     public function forceDelete(int $id): RedirectResponse
@@ -100,7 +100,7 @@ class PostController extends Controller
 
         $post->forceDelete();
 
-        return redirect()->route('admin.posts.trash')->with('success', 'Nota eliminada para siempre.');
+        return redirect()->route('admin.posts.trash')->with('success', 'Artículo eliminado para siempre.');
     }
 
     /** Vista previa con el diseño público, también para borradores. */
@@ -196,7 +196,7 @@ class PostController extends Controller
             Storage::disk('uploads')->delete($oldCover);
         }
 
-        // Solo una historia de portada a la vez.
+        // Solo un artículo de portada a la vez.
         if ($post->is_featured) {
             Post::whereKeyNot($post->id)->where('is_featured', true)->update(['is_featured' => false]);
         }

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', $post->exists ? 'Editar nota' : 'Nueva nota')
+@section('title', $post->exists ? 'Editar artículo' : 'Nuevo artículo')
 
 @section('content')
 @php
@@ -12,7 +12,7 @@
 <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
     <div>
         <p class="text-xs font-bold uppercase tracking-widest text-muted">{{ $post->exists ? 'Editando' : 'Nueva' }}</p>
-        <h1 class="font-display font-black text-4xl sm:text-5xl leading-none">{{ $post->exists ? 'Editar nota.' : 'Nueva nota.' }}</h1>
+        <h1 class="font-display font-black text-4xl sm:text-5xl leading-none">{{ $post->exists ? 'Editar artículo.' : 'Nuevo artículo.' }}</h1>
     </div>
     <div class="flex gap-3">
         @if ($post->exists)
@@ -35,7 +35,7 @@
                 <label for="title" class="{{ $label }}">Título</label>
                 <input id="title" name="title" value="{{ old('title', $post->title) }}" required maxlength="255"
                        class="w-full border-b-2 border-ink bg-transparent py-2 font-display font-black text-2xl sm:text-3xl focus:outline-none focus:border-mood"
-                       placeholder="El titular de la nota">
+                       placeholder="El titular del artículo">
             </div>
             <div>
                 <label for="slug" class="{{ $label }}">URL (slug)</label>
@@ -88,14 +88,14 @@
             <div>
                 <label for="published_at" class="{{ $label }}">Fecha de publicación</label>
                 <input type="datetime-local" id="published_at" name="published_at" value="{{ $publishedAt }}" class="{{ $field }}">
-                <p class="text-xs text-muted mt-1">Vacía = ahora. Si pones una fecha futura, se publica sola ese día.</p>
+                <p class="text-xs text-muted mt-1">Vacía = ahora. Si pones una fecha futura, se publica automáticamente ese día.</p>
             </div>
             <label class="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" name="is_featured" value="1" class="mt-1 w-4 h-4 accent-[#032AEA]" @checked(old('is_featured', $post->is_featured))>
-                <span><span class="font-semibold">Historia de portada</span><br><span class="text-xs text-muted">Solo puede haber una; marcar esta quita la anterior.</span></span>
+                <span><span class="font-semibold">Artículo de portada</span><br><span class="text-xs text-muted">Solo puede haber uno; marcar este quita el anterior.</span></span>
             </label>
             <button type="submit" class="w-full bg-mood text-paper py-3 font-bold uppercase tracking-wide hover:bg-ink transition">
-                {{ $post->exists ? 'Guardar cambios' : 'Guardar nota' }}
+                {{ $post->exists ? 'Guardar cambios' : 'Guardar artículo' }}
             </button>
         </section>
 

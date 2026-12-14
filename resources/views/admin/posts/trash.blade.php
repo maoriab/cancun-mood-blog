@@ -4,9 +4,9 @@
 
 @section('content')
 <div class="mb-8">
-    <p class="text-xs font-bold uppercase tracking-widest text-muted">Notas borradas</p>
+    <p class="text-xs font-bold uppercase tracking-widest text-muted">Artículos borrados</p>
     <h1 class="font-display font-black text-4xl sm:text-5xl leading-none">Papelera.</h1>
-    <p class="mt-3 text-muted">Estas notas no salen en la API. Puedes regresarlas o borrarlas para siempre.</p>
+    <p class="mt-3 text-muted">Estos artículos no salen en la API. Puedes regresarlos o borrarlos para siempre.</p>
 </div>
 
 <div class="bg-white border-2 border-ink overflow-x-auto">
@@ -15,7 +15,7 @@
             <tr>
                 <th class="px-4 py-3">Título</th>
                 <th class="px-4 py-3">Sección</th>
-                <th class="px-4 py-3">Borrada</th>
+                <th class="px-4 py-3">Borrado</th>
                 <th class="px-4 py-3 text-right">Acciones</th>
             </tr>
         </thead>

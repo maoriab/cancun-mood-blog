@@ -34,7 +34,7 @@
                         <label class="text-xs font-bold uppercase">Nueva contraseña <span class="normal-case font-normal text-muted">(déjala vacía para no cambiarla)</span>
                             <input name="password" type="password" autocomplete="new-password" minlength="8" class="block w-full mt-1 border-2 border-ink px-3 py-2 font-normal normal-case">
                         </label>
-                        <label class="text-xs font-bold uppercase">Confirmar Contraseña
+                        <label class="text-xs font-bold uppercase">Repítela
                             <input name="password_confirmation" type="password" autocomplete="new-password" class="block w-full mt-1 border-2 border-ink px-3 py-2 font-normal normal-case">
                         </label>
                         <label class="sm:col-span-2 flex items-center gap-2 text-sm">
@@ -51,7 +51,7 @@
                     </form>
                     @unless ($isMe)
                         <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                              onsubmit="return confirm('¿Eliminar a {{ $user->name }}? Ya no podrá entrar al panel. Sus articulos se quedan.')">
+                              onsubmit="return confirm('¿Eliminar a {{ $user->name }}? Ya no podrá entrar al panel. Sus artículos se quedan.')">
                             @csrf @method('DELETE')
                             <button class="text-red-700 px-2 py-2">Eliminar</button>
                         </form>
@@ -73,7 +73,7 @@
         <label class="block text-xs font-bold uppercase tracking-widest">Contraseña <span class="normal-case font-normal text-muted">(mínimo 8)</span>
             <input name="password" type="password" required minlength="8" autocomplete="new-password" class="block w-full mt-2 border-2 border-ink px-3 py-2 font-normal normal-case tracking-normal">
         </label>
-        <label class="block text-xs font-bold uppercase tracking-widest">Confirmar Contraseña
+        <label class="block text-xs font-bold uppercase tracking-widest">Repítela
             <input name="password_confirmation" type="password" required autocomplete="new-password" class="block w-full mt-2 border-2 border-ink px-3 py-2 font-normal normal-case tracking-normal">
         </label>
         <label class="flex items-start gap-2 text-sm">

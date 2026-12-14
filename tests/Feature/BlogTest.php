@@ -127,13 +127,13 @@ class BlogTest extends TestCase
         $user = User::factory()->create();
         $draft = $this->nota(['title' => 'Mi borrador', 'status' => 'draft']);
 
-        $this->actingAs($user)->get("/admin/notas/{$draft->id}/vista-previa")
-            ->assertOk()->assertSee('Mi borrador')->assertSee('todavía no está publicada');
+        $this->actingAs($user)->get("/admin/articulos/{$draft->id}/vista-previa")
+            ->assertOk()->assertSee('Mi borrador')->assertSee('todavía no está publicado');
     }
 
     public function test_admin_requires_login_and_registration_is_disabled(): void
     {
-        $this->get('/admin/notas')->assertRedirect('/login');
+        $this->get('/admin/articulos')->assertRedirect('/login');
         $this->get('/register')->assertNotFound();
     }
 
@@ -144,8 +144,8 @@ class BlogTest extends TestCase
 
         $user->forceFill(['is_admin' => true])->save();
 
-        foreach (['/admin/usuarios', '/admin/notas', '/admin/notas/create', "/admin/notas/{$post->id}/edit",
-            "/admin/notas/{$post->id}/vista-previa", '/admin/notas/papelera', '/admin/secciones', '/admin/api'] as $uri) {
+        foreach (['/admin/usuarios', '/admin/articulos', '/admin/articulos/create', "/admin/articulos/{$post->id}/edit",
+            "/admin/articulos/{$post->id}/vista-previa", '/admin/articulos/papelera', '/admin/secciones', '/admin/api'] as $uri) {
             $this->actingAs($user)->get($uri)->assertOk();
         }
     }
@@ -156,7 +156,7 @@ class BlogTest extends TestCase
         $user = User::factory()->create();
         $cat = Category::create(['name' => 'Ciudad', 'slug' => 'ciudad']);
 
-        $this->actingAs($user)->post('/admin/notas', [
+        $this->actingAs($user)->post('/admin/articulos', [
             'title' => 'Mi primera nota',
             'content' => '<p>Texto</p>',
             'category_id' => $cat->id,
@@ -171,30 +171,30 @@ class BlogTest extends TestCase
         Storage::disk('uploads')->assertExists($post->cover_image);
 
         // Otra nota de portada quita la anterior
-        $this->actingAs($user)->post('/admin/notas', [
+        $this->actingAs($user)->post('/admin/articulos', [
             'title' => 'Nueva portada', 'content' => '<p>x</p>', 'status' => 'published', 'is_featured' => 1,
         ])->assertSessionHasNoErrors();
         $this->assertFalse($post->fresh()->is_featured);
 
         // Mismo título -> slug distinto
-        $this->actingAs($user)->post('/admin/notas', ['title' => 'Mi primera nota', 'content' => '<p>y</p>', 'status' => 'draft']);
+        $this->actingAs($user)->post('/admin/articulos', ['title' => 'Mi primera nota', 'content' => '<p>y</p>', 'status' => 'draft']);
         $this->assertTrue(Post::where('slug', 'mi-primera-nota-2')->exists());
 
-        $this->actingAs($user)->put("/admin/notas/{$post->id}", [
+        $this->actingAs($user)->put("/admin/articulos/{$post->id}", [
             'title' => 'Título cambiado', 'slug' => 'mi-primera-nota', 'content' => '<p>Nuevo</p>', 'status' => 'published',
         ])->assertSessionHasNoErrors();
         $this->assertSame('Título cambiado', $post->fresh()->title);
 
-        $this->actingAs($user)->delete("/admin/notas/{$post->id}")->assertRedirect();
+        $this->actingAs($user)->delete("/admin/articulos/{$post->id}")->assertRedirect();
         $this->assertSoftDeleted($post);
         $this->api('/posts/mi-primera-nota')->assertNotFound();
 
-        $this->actingAs($user)->put("/admin/notas/papelera/{$post->id}")->assertRedirect();
+        $this->actingAs($user)->put("/admin/articulos/papelera/{$post->id}")->assertRedirect();
         $this->api('/posts/mi-primera-nota')->assertOk();
 
         $cover = $post->fresh()->cover_image;
         $post->delete();
-        $this->actingAs($user)->delete("/admin/notas/papelera/{$post->id}")->assertRedirect();
+        $this->actingAs($user)->delete("/admin/articulos/papelera/{$post->id}")->assertRedirect();
         $this->assertDatabaseMissing('posts', ['id' => $post->id]);
         Storage::disk('uploads')->assertMissing($cover);
     }
@@ -202,7 +202,7 @@ class BlogTest extends TestCase
     public function test_post_validation(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)->post('/admin/notas', ['status' => 'otro'])
+        $this->actingAs($user)->post('/admin/articulos', ['status' => 'otro'])
             ->assertSessionHasErrors(['title', 'content', 'status']);
     }
 
@@ -249,7 +249,7 @@ class BlogTest extends TestCase
         $user = User::factory()->create();
         $post = $this->nota();
 
-        $this->actingAs($user)->get('/admin/notas')
+        $this->actingAs($user)->get('/admin/articulos')
             ->assertSee(route('admin.posts.edit', $post))
             ->assertDontSee(route('admin.posts.preview', $post))
             ->assertSee('Borrar');
@@ -319,7 +319,7 @@ class BlogTest extends TestCase
         $editor = User::factory()->create();
 
         // El editor no ve la opción ni puede entrar ni mandar cambios
-        $this->actingAs($editor)->get('/admin/notas')->assertOk()->assertDontSee(route('admin.users.index'));
+        $this->actingAs($editor)->get('/admin/articulos')->assertOk()->assertDontSee(route('admin.users.index'));
         $this->actingAs($editor)->get('/admin/usuarios')->assertForbidden();
         $this->actingAs($editor)->post('/admin/usuarios', [
             'name' => 'Intruso', 'email' => 'x@x.com', 'password' => 'secreta123', 'password_confirmation' => 'secreta123',
@@ -330,7 +330,7 @@ class BlogTest extends TestCase
         $this->assertModelExists($admin);
 
         // El admin sí ve la opción y puede hacer admin a otro
-        $this->actingAs($admin)->get('/admin/notas')->assertSee(route('admin.users.index'));
+        $this->actingAs($admin)->get('/admin/articulos')->assertSee(route('admin.users.index'));
         $this->actingAs($admin)->put("/admin/usuarios/{$editor->id}", ['name' => 'Editor', 'email' => $editor->email, 'is_admin' => 1])
             ->assertSessionHasNoErrors();
         $this->assertTrue($editor->fresh()->is_admin);
@@ -356,7 +356,7 @@ class BlogTest extends TestCase
         $this->seed();
         $ejemplo = $this->nota(['slug' => 'nota-de-ejemplo-vieja', 'title' => 'Ejemplo', 'is_featured' => true]);
 
-        $this->artisan('notas:importar')->assertSuccessful();
+        $this->artisan('articulos:importar')->assertSuccessful();
 
         $this->assertSame(3, Post::published()->count());
         $this->assertModelMissing($ejemplo);
@@ -377,7 +377,7 @@ class BlogTest extends TestCase
 
         // Correrlo otra vez no duplica ni pisa cambios
         $alo->update(['title' => 'Título editado en el panel']);
-        $this->artisan('notas:importar')->assertSuccessful();
+        $this->artisan('articulos:importar')->assertSuccessful();
         $this->assertSame(3, Post::count());
         $this->assertSame('Título editado en el panel', $alo->fresh()->title);
     }
@@ -387,7 +387,7 @@ class BlogTest extends TestCase
         Storage::fake('uploads');
         \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 404)]);
 
-        $this->artisan('notas:importar')->assertSuccessful();
+        $this->artisan('articulos:importar')->assertSuccessful();
 
         $post = Post::where('slug', 'la-experiencia-del-mundial-en-cancun')->firstOrFail();
         $this->assertStringStartsWith('https://blog.cancunmood.com/', $post->coverUrl());

@@ -50,7 +50,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category): RedirectResponse
     {
-        // Las notas de esta sección se quedan sin sección (no se borran).
+        // Los artículos de esta sección se quedan sin sección (no se borran).
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('success', 'Sección eliminada.');

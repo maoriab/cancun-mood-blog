@@ -32,8 +32,8 @@
             </a>
 
             @php($nav = [
-                ['admin.posts.create', 'Nueva nota', 'admin.posts.create'],
-                ['admin.posts.index', 'Notas', 'admin.posts.index'],
+                ['admin.posts.create', 'Nuevo artículo', 'admin.posts.create'],
+                ['admin.posts.index', 'Artículos', 'admin.posts.index'],
                 ['admin.categories.index', 'Secciones', 'admin.categories.*'],
                 ['admin.posts.trash', 'Papelera', 'admin.posts.trash'],
                 ['admin.api', 'API', 'admin.api'],
