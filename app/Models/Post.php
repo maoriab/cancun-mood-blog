@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
@@ -11,9 +12,9 @@ use Illuminate\Support\Str;
 
 class Post extends Model
 {
-    use SoftDeletes;
+    use Prunable, SoftDeletes;
 
-    /** Días que un artículo pasa en la papelera antes de poder borrarse sola. */
+    /** Días que un artículo pasa en la papelera antes de borrarse solo. */
     public const DIAS_PAPELERA = 30;
 
     protected $fillable = [
@@ -27,6 +28,31 @@ class Post extends Model
             'published_at' => 'datetime',
             'is_featured' => 'boolean',
         ];
+    }
+
+    /** Artículos que llevan más de DIAS_PAPELERA días en la papelera (los borra "model:prune"). */
+    public function prunable(): Builder
+    {
+        return static::onlyTrashed()->where('deleted_at', '<=', now()->subDays(self::DIAS_PAPELERA));
+    }
+
+    /** Antes de borrarlo para siempre, se borra también su imagen de portada. */
+    protected function pruning(): void
+    {
+        $this->deleteCoverFile();
+    }
+
+    public function deleteCoverFile(): void
+    {
+        if ($this->cover_image && ! str_starts_with($this->cover_image, 'http')) {
+            Storage::disk('uploads')->delete($this->cover_image);
+        }
+    }
+
+    /** Fecha en que se borrará solo (si está en la papelera). */
+    public function purgeDate(): ?\Illuminate\Support\Carbon
+    {
+        return $this->deleted_at?->copy()->addDays(self::DIAS_PAPELERA);
     }
 
     public function category(): BelongsTo

@@ -393,4 +393,55 @@ class BlogTest extends TestCase
         $this->assertStringStartsWith('https://blog.cancunmood.com/', $post->coverUrl());
         $this->assertStringContainsString('src="https://blog.cancunmood.com/storage/editor/', $post->content);
     }
+
+    public function test_trash_empties_itself_after_30_days(): void
+    {
+        Storage::fake('uploads');
+        $user = User::factory()->create();
+        Storage::disk('uploads')->put('posts/viejo/portada.jpg', 'x');
+
+        $viejo = $this->nota(['title' => 'Viejo']);
+        $viejo->cover_image = 'posts/viejo/portada.jpg';
+        $viejo->save();
+        $viejo->delete();
+        $reciente = $this->nota(['title' => 'Reciente']);
+        $reciente->delete();
+
+        $this->travel(31)->days();
+        $otro = $this->nota(['title' => 'Recién borrado']);
+        $otro->delete();
+
+        // Al abrir la papelera se vacía lo vencido, aunque no corra el programador de tareas
+        $this->actingAs($user)->get('/admin/articulos/papelera')
+            ->assertOk()->assertDontSee('Viejo')->assertSee('Recién borrado')->assertSee('en 30 días');
+
+        $this->assertModelMissing($viejo);
+        $this->assertModelMissing($reciente);
+        $this->assertSoftDeleted($otro);
+        Storage::disk('uploads')->assertMissing('posts/viejo/portada.jpg');
+    }
+
+    public function test_model_prune_command_also_empties_the_trash(): void
+    {
+        $post = $this->nota();
+        $post->delete();
+        $publicado = $this->nota();
+
+        $this->travel(31)->days();
+        $this->artisan('model:prune')->assertSuccessful();
+
+        $this->assertModelMissing($post);
+        $this->assertModelExists($publicado);
+    }
+
+    public function test_success_message_closes_by_itself(): void
+    {
+        $user = User::factory()->create();
+        $post = $this->nota();
+
+        $this->actingAs($user)->followingRedirects()->delete("/admin/articulos/{$post->id}")
+            ->assertSee('El artículo se mandó a la papelera.')
+            ->assertSee('id="flash"', false)
+            ->assertSee('}, 4000);', false);
+    }
 }

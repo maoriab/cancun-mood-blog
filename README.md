@@ -63,7 +63,7 @@ En el panel, la pestaña **API** tiene ejemplos listos para copiar.
 - **Programar**: estado *Publicar* con fecha futura y se publica automáticamente ese día.
 - **Imágenes**: la portada se guarda en `public/storage/posts/{slug}/` y las del editor en `public/storage/editor/`.
 - **Secciones**: Ciudad, Seguridad, Food, Agenda, Cultura, Noche, Playa + bienestar, Coberturas (se pueden editar).
-- **Papelera**: restaurar o borrar para siempre.
+- **Papelera**: restaurar o borrar para siempre. Lo que lleva más de 30 días ahí se borra solo (al abrir la papelera, y cada día con `php artisan schedule:run` si el servidor tiene el cron de Laravel).
 - **Usuarios**: quién puede entrar al panel.
 
 El editor es TinyMCE con licencia GPL desde jsDelivr: no necesita API key ni registrar dominios.

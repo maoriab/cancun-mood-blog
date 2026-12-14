@@ -63,7 +63,19 @@
 
     <main class="flex-1 min-w-0 p-5 sm:p-8 lg:p-10">
         @if (session('success'))
-            <div class="mb-6 border-2 border-ink bg-lime px-4 py-3 font-semibold">{{ session('success') }}</div>
+            {{-- Se cierra solo a los 4 segundos (o con la ×) --}}
+            <div id="flash" role="status" class="mb-6 border-2 border-ink bg-lime px-4 py-3 font-semibold flex items-start justify-between gap-4 transition-opacity duration-500">
+                <span>{{ session('success') }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="leading-none text-xl" aria-label="Cerrar">&times;</button>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const flash = document.getElementById('flash');
+                    if (!flash) return;
+                    flash.style.opacity = '0';
+                    setTimeout(() => flash.remove(), 500);
+                }, 4000);
+            </script>
         @endif
 
         @if ($errors->any())

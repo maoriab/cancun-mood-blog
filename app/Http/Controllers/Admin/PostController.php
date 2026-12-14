@@ -78,6 +78,9 @@ class PostController extends Controller
 
     public function trash(): View
     {
+        // Vacía lo que ya cumplió su tiempo en la papelera, aunque no esté corriendo el programador de tareas.
+        (new Post)->pruneAll();
+
         return view('admin.posts.trash', [
             'posts' => Post::onlyTrashed()->with('category')->latest('deleted_at')->get(),
         ]);
@@ -94,10 +97,7 @@ class PostController extends Controller
     {
         $post = Post::onlyTrashed()->findOrFail($id);
 
-        if ($post->cover_image) {
-            Storage::disk('uploads')->delete($post->cover_image);
-        }
-
+        $post->deleteCoverFile();
         $post->forceDelete();
 
         return redirect()->route('admin.posts.trash')->with('success', 'Artículo eliminado para siempre.');
